@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create manifest.json</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-neutral-50 text-neutral-900">
+  <main class="mx-auto max-w-3xl px-4 sm:px-6 py-12">
+    <h1 class="text-2xl font-semibold">Generate images/manifest.json</h1>
+    <p class="mt-2 text-neutral-700">Drag your image files here. We’ll create a manifest you can save into <code>images/manifest.json</code>.</p>
+    <div id="drop" class="mt-6 h-48 rounded-2xl border-2 border-dashed border-neutral-300 flex items-center justify-center">Drop files here</div>
+    <pre id="out" class="mt-6 p-4 bg-white rounded-xl ring-1 ring-black/5 text-xs overflow-auto"></pre>
+    <button id="download" class="mt-4 inline-flex items-center rounded-2xl px-4 py-2 bg-neutral-900 text-white">Download manifest.json</button>
+  </main>
+  <script>
+    const drop = document.getElementById('drop');
+    const out = document.getElementById('out');
+    const downloadBtn = document.getElementById('download');
+    let manifest = [];
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.style.background = '#f8fafc'; });
+    drop.addEventListener('dragleave', () => drop.style.background = '');
+    drop.addEventListener('drop', async (e) => {
+      e.preventDefault(); drop.style.background = '';
+      const files = [...e.dataTransfer.files].filter(f => /\.(png|jpe?g|webp)$/i.test(f.name));
+      manifest = files.map(f => ({ src: f.name, title: f.name.replace(/\.[^.]+$/, ''), caption: '' }));
+      out.textContent = JSON.stringify(manifest, null, 2);
+    });
+    downloadBtn.onclick = () => {
+      const blob = new Blob([JSON.stringify(manifest, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'manifest.json';
+      a.click();
+    };
+  </script>
+</body>
+</html>
